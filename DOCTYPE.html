@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Formulir Pendaftaran Ujian</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f4f4f4;
+    }
+
+    header {
+      background: url('https://unmul.ac.id/assets/images/header-bg.jpg') no-repeat center center;
+      background-size: cover;
+      padding: 20px;
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 32px;
+      text-shadow: 1px 1px 3px #000;
+    }
+
+    nav {
+      background-color: #006400;
+      padding: 10px;
+      text-align: center;
+    }
+
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 30px auto;
+      background-color: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #006400;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #006400;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      background-color: #eee;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+    <h1>Universitas Mulawarman</h1>
+    <p>Formulir Pendaftaran Ujian</p>
+  </header>
+
+  <div class="container">
+    <h2>Formulir Pendaftaran Ujian</h2>
+
+    <form id="ujianForm">
+      <h3>Informasi Pendaftaran</h3>
+      <label>Nama Lengkap</label>
+      <input type="text" name="nama" required>
+
+      <label>NIP (Nomor Induk Pegawai)</label>
+      <input type="text" name="nip" required>
+
+      <label>Golongan</label>
+      <input type="text" name="golongan">
+
+      <label>Alamat Kantor</label>
+      <textarea name="alamat" rows="3"></textarea>
+
+      <label>Nomor HP</label>
+      <input type="text" name="hp">
+
+      <label>Unit Kerja</label>
+      <input type="text" name="unit">
+
+      <h3>Informasi Ujian</h3>
+      <label>Tanggal Ujian</label>
+      <input type="date" name="tanggal_ujian">
+
+      <label>Lokasi Ujian</label>
+      <select name="lokasi">
+        <option value="">-- Pilih Lokasi --</option>
+        <option value="Jakarta">Jakarta</option>
+        <option value="Bandung">Bandung</option>
+        <option value="Surabaya">Surabaya</option>
+      </select>
+
+      <h3>Persetujuan</h3>
+      <label>
+        <input type="checkbox" name="persetujuan" required> 
+	✅ Saya menyatakan bahwa data yang saya isi adalah benar dan dapat dipertanggungjawabkan
+      </label>
+
+      <h3>Tanda Tangan Digital</h3>
+      <p>Silakan tanda tangan di bawah ini:</p>
+      <canvas id="signature" width="400" height="150"></canvas>
+      <button type="button" onclick="clearSignature()">Hapus Tanda Tangan</button>
+document.getElementById('ujianForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  // Ambil data formulir
+  const formData = new FormData(this);
+
+  // Ambil data tanda tangan dari canvas
+  const canvas = document.getElementById('signature');
+  const signatureData = canvas.toDataURL('image/png'); // base64 image
+
+  formData.append('signature', signatureData);
+
+  // Kirim ke backend
+  fetch('simpan_data.php', {
+    method: 'POST',
+    body: formData
+  })
+  .then(response => response.text())
+  .then(result => {
+    alert('Data berhasil disimpan: ' + result);
+  })
+  .catch(error => {
+    console.error('Error:', error);
+    alert('Terjadi kesalahan saat menyimpan data.');
+  });
+});
+      <h3>Submit</h3>
+      <button type="submit">Kirim</button>
+    </form>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('signature');
+    const ctx = canvas.getContext('2d');
+    let drawing = false;
+
+    canvas.addEventListener('mousedown', () => drawing = true);
+    canvas.addEventListener('mouseup', () => drawing = false);
+    canvas.addEventListener('mousemove', draw);
+
+    function draw(e) {
+      if (!drawing) return;
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#000';
+      ctx.lineTo(e.offsetX, e.offsetY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX, e.offsetY);
+    }
+
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    document.getElementById('ujianForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      alert('Formulir berhasil dikirim!');
+      // Tambahkan logika untuk menyimpan data dan tanda tangan di backend
+    });
+  </script>
+<footer>
+    &copy; 2025 Universitas Mulawarman. All rights reserved.
+  </footer>
+
+</body>
+</html>
